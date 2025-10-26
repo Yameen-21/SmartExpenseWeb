@@ -1,0 +1,64 @@
+﻿@model IEnumerable<Transaction>
+@{
+    var m = (int)ViewBag.Month;
+    var y = (int)ViewBag.Year;
+    var type = (string?)ViewBag.Type;
+}
+<div class="card p-3">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h5 class="mb-0">Transactions</h5>
+    <div class="d-flex gap-2">
+      <form method="get" class="d-flex gap-2">
+        <input type="number" class="form-control" name="month" value="@m" min="1" max="12" style="width:90px" />
+        <input type="number" class="form-control" name="year" value="@y" min="2000" max="2100" style="width:110px" />
+        <select class="form-select" name="type" style="width:140px">
+          <option value="">All</option>
+          <option value="income" selected="@(type=="income")">Income</option>
+          <option value="expense" selected="@(type=="expense")">Expense</option>
+        </select>
+        <button class="btn btn-outline-secondary">Filter</button>
+      </form>
+      <a class="btn btn-primary" asp-action="Create">Add</a>
+    </div>
+  </div>
+  <hr />
+  @if (!Model.Any())
+  {
+    <div class="text-muted">No transactions found for the selected filters.</div>
+  }
+  else
+  {
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Date</th><th>Type</th><th>Category</th><th>Notes</th><th class="text-end">Amount</th><th style="width:140px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var t in Model)
+          {
+            <tr>
+              <td>@t.Date.ToString("yyyy-MM-dd")</td>
+              <td>
+                @if (t.Type == TransactionType.Income)
+                { <span class="badge bg-success badge-rounded">Income</span> }
+                else
+                { <span class="badge bg-danger badge-rounded">Expense</span> }
+              </td>
+              <td>@t.Category.Name</td>
+              <td>@t.Notes</td>
+              <td class="text-end">@t.Amount.ToString("C")</td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@t.Id">Edit</a>
+                <form class="d-inline" asp-action="Delete" asp-route-id="@t.Id" method="post">
+                  <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this transaction?')">Delete</button>
+                </form>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

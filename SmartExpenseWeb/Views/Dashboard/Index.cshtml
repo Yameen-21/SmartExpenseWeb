@@ -1,0 +1,96 @@
+﻿@model DashboardViewModel
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="text-muted">Income</div>
+            <div class="display-6 text-success fw-semibold">@Model.Income.ToString("C")</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="text-muted">Expense</div>
+            <div class="display-6 text-danger fw-semibold">@Model.Expense.ToString("C")</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="text-muted">Net</div>
+            <div class="display-6 fw-semibold">@Model.Net.ToString("C")</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-md-8">
+        <div class="card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Recent Transactions</h5>
+                <a class="btn btn-sm btn-primary" asp-controller="Transactions" asp-action="Create">Add</a>
+            </div>
+            <hr />
+            @if (!Model.Recent.Any())
+            {
+                <div class="text-muted">No transactions yet.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Category</th>
+                                <th class="text-end">Amount</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in Model.Recent)
+                            {
+                                <tr>
+                                    <td>@t.Date.ToString("yyyy-MM-dd")</td>
+                                    <td>
+                                        @if (t.Type == TransactionType.Income)
+                                        {
+                                            <span class="badge bg-success badge-rounded">Income</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger badge-rounded">Expense</span>
+                                        }
+                                    </td>
+                                    <td>@t.Category.Name</td>
+                                    <td class="text-end">@t.Amount.ToString("C")</td>
+                                    <td>@t.Notes</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Top Expense Categories</h5>
+            <hr />
+            @if (!Model.TopExpenses.Any())
+            {
+                <div class="text-muted">No expense data.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var i in Model.TopExpenses)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>@i.Category</span>
+                            <strong>@i.Amount.ToString("C")</strong>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
